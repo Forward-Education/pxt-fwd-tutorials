@@ -1,35 +1,24 @@
-# Lesson 3 - Sensor Station C (Light)
+# 6.3 L3: Station C light sensor (teacher setup)
 
-```package
-radio=radio
-microphone=microphone
-datalogger=datalogger
-openscied=github:Forward-Education/pxt-openscied#v1.1.0
-```
+## Before you start
 
-```template
-input.onButtonPressed(Button.A, function () {
-    basic.showIcon(IconNames.Yes)
-    basic.pause(500)
-    datalogger.deleteLog(datalogger.DeleteType.Full)
-    datalogger.setColumnTitles(columnname)
-    logging = true
-    scrolldisplay = true
-    basic.clearScreen()
-})
-input.onButtonPressed(Button.AB, function () {
-    scrolldisplay = false
-    logging = false
-    basic.showIcon(IconNames.Happy)
-})
-let output = 0
-let columnname = ""
-let scrolldisplay = false
-let logging = false
-logging = false
-scrolldisplay = false
-columnname = "Light intensity (lux)"
-datalogger.mirrorToSerial(true)
+This is the program for the **Station C** micro:bit, which uses the light (lux) sensor.
+
+It shows the light intensity in lux on the display and saves a reading to the micro:bit's data log once a second.
+
+At the station, students press **A** to start and **A+B** to stop. Later in the lesson they open the data log and look at the readings as a graph.
+
+The next steps explain each part of the program. The last step downloads it to the micro:bit. You do not need to change any code.
+
+## On start
+
+``||basic:on start||`` runs once, when the micro:bit turns on.
+
+It shows the letters **Li**, for light on the display, so you can tell which station this micro:bit belongs to. Nothing is measured or saved yet. The program waits for button **A**.
+
+#### ~ tutorialhint
+
+```blocks
 basic.showLeds(`
     # . . . #
     # . . . .
@@ -37,51 +26,160 @@ basic.showLeds(`
     # . . . #
     # # # . #
     `)
-// Reads the sensor and scrolls the value on the screen.
-// Scrolling text takes a few seconds, so it gets its own loop
-// to keep it from slowing down the data logging.
-basic.forever(function () {
-    output = opensciedModules.round(opensciedModules.light1.illuminance(), 1)
-    if (scrolldisplay) {
-        basic.showString("Li:" + output)
-        basic.clearScreen()
-    }
+```
+
+## Reading the sensor
+
+The ``readLight`` function is the part that reads the sensor. The rest of the program calls it whenever it needs a reading.
+
+It reads the light level in lux and rounds it to one decimal place.
+
+#### ~ tutorialhint
+
+```blocks
+function readLight () {
+    return opensciedModules.round(opensciedModules.light1.illuminance(), 1)
+}
+```
+
+## Button A
+
+Pressing **A** starts a new set of readings.
+
+* It shows a check mark.
+* It clears the old data log and names the column "Light intensity (lux)".
+* It turns logging on.
+
+Because the old log is cleared each time, every group starts with an empty log.
+
+#### ~ tutorialhint
+
+```blocks
+let logging = false
+input.onButtonPressed(Button.A, function () {
+    basic.showIcon(IconNames.Yes)
+    basic.pause(500)
+    datalogger.deleteLog(datalogger.DeleteType.Full)
+    datalogger.setColumnTitles("Light intensity (lux)")
+    logging = true
+    basic.clearScreen()
 })
-// Saves one reading every second, so the data is evenly spaced over time.
+```
+
+## Every second
+
+``||loops:every 1000 ms||`` runs once a second. If logging is on, it saves one reading to the data log.
+
+This is why the data log shows about one reading per second, which is what the Teacher Edition tells students to expect when they look at the time between data points.
+
+#### ~ tutorialhint
+
+```blocks
+let logging = false
+function readLight () {
+    return opensciedModules.round(opensciedModules.light1.illuminance(), 1)
+}
 loops.everyInterval(1000, function () {
     if (logging) {
-        datalogger.log(datalogger.createCV(columnname, output))
+        datalogger.log(datalogger.createCV("Light intensity (lux)", readLight()))
     }
 })
 ```
 
-## Lesson 3 - Sensor Station C (Light)
+## Forever
 
-This project has the code for **Sensor Station C (Light)**.
+``||basic:forever||`` scrolls "Li:" and the latest reading across the display while logging is on.
 
-## Before you start
+This runs separately from the saving. However long the number takes to scroll, a reading is still saved every second.
 
-- Plug the micro:bit into the breakout board.
-- Plug the module(s) into the breakout board.
-- Switch the breakout board on. A green light shows when it has power.
-- Plug the micro:bit into the computer with a USB cable.
-- To connect to the micro:bit you must be using Google Chrome.
-- This code may require a V2 micro:bit.
+#### ~ tutorialhint
 
-## How to use the code
+```blocks
+let logging = false
+function readLight () {
+    return opensciedModules.round(opensciedModules.light1.illuminance(), 1)
+}
+basic.forever(function () {
+    if (logging) {
+        basic.showString("Li:" + readLight())
+    }
+})
+```
 
-- Press **A** to start. A check mark shows, the old data log is erased, and the micro:bit starts saving a light reading every second. The reading also scrolls on the screen.
-- Press **A+B** together to stop. A happy face shows and the micro:bit stops saving readings.
+## Buttons A+B
 
-Pressing **A** again erases the saved data, so save your data before you start a new run.
+Pressing **A** and **B** together stops the logging and shows a smiley face. The readings stay in the data log until someone presses **A** again.
 
-## Technical notes
+#### ~ tutorialhint
 
-The code uses two loops that run at the same time:
+```blocks
+let logging = false
+input.onButtonPressed(Button.AB, function () {
+    logging = false
+    basic.showIcon(IconNames.Happy)
+})
+```
 
-- The ``||basic:forever||`` loop reads the light sensor and scrolls the value on the screen.
-- The ``||loops:every 1000 ms||`` loop saves one reading to the data log every second.
+## Plug in the micro:bit
 
-Scrolling text on the micro:bit takes a few seconds. If both jobs were in the same loop, the data would only be saved after each scroll finished, and the readings would not be evenly spaced. Keeping them in separate loops means you get one reading every second, no matter what the screen is doing.
+Plug the micro:bit into your computer with the USB cable. If the micro:bit is already in a Breakout Board, make sure the Breakout Board is turned on.
 
-Click **Done**, then download the code to your micro:bit.
+<img src="https://raw.githubusercontent.com/Forward-Education/pxt-fwd-tutorials/main/fwd/smart-solar/curriculum/general-assets/pluganim.webp" alt="Plug micro:bit into USB port on computer" style="display: block; width: 40%; margin:auto;">
+
+## Pair the micro:bit
+
+Click the three dots beside the ``|Download|`` button, then click on _Connect Device_.
+Next, follow the steps to pair your micro:bit.
+
+<img src="https://raw.githubusercontent.com/Forward-Education/pxt-fwd-tutorials/main/fwd/smart-solar/curriculum/general-assets/pairmicrobitGIF.webp"  alt="Pairing gif" style="display: block; width: 60%; margin:auto;">
+
+## Download
+
+1. Select ``|Download|`` to download the code to the micro:bit.
+2. When the download finishes, the micro:bit shows the letters **Li**, for light.
+
+Repeat the download for every Station C micro:bit. You can disconnect the micro:bits afterward. Students reconnect them in the lesson to open the data log.
+
+```template
+// Station C: light lux sensor. Logs light intensity in lux.
+// Same steps as OpenSciEd's station directions: A = start logging (clears the old log) and scroll the value,
+// A+B = stop. Logging runs on its own 1-second timer, separate from the scrolling display.
+let logging = false
+function readLight () {
+    return opensciedModules.round(opensciedModules.light1.illuminance(), 1)
+}
+input.onButtonPressed(Button.A, function () {
+    basic.showIcon(IconNames.Yes)
+    basic.pause(500)
+    datalogger.deleteLog(datalogger.DeleteType.Full)
+    datalogger.setColumnTitles("Light intensity (lux)")
+    logging = true
+    basic.clearScreen()
+})
+input.onButtonPressed(Button.AB, function () {
+    logging = false
+    basic.showIcon(IconNames.Happy)
+})
+basic.showLeds(`
+    # . . . #
+    # . . . .
+    # . . . #
+    # . . . #
+    # # # . #
+    `)
+loops.everyInterval(1000, function () {
+    if (logging) {
+        datalogger.log(datalogger.createCV("Light intensity (lux)", readLight()))
+    }
+})
+basic.forever(function () {
+    if (logging) {
+        basic.showString("Li:" + readLight())
+    }
+})
+```
+
+```package
+openscied=github:Forward-Education/pxt-openscied#v1.1.0
+datalogger=datalogger
+```

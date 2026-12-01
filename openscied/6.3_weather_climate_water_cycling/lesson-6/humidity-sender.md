@@ -1,101 +1,182 @@
-# Lesson 6 - Humidity Sender
-
-```package
-radio=radio
-openscied=github:Forward-Education/pxt-openscied#v1.1.0
-```
-
-```template
-// Shows the sensor number, then starts sending.
-input.onButtonPressed(Button.A, function () {
-    basic.showString("H" + sensornumber)
-    basic.clearScreen()
-    sending = true
-})
-// Stops sending.
-input.onButtonPressed(Button.B, function () {
-    sending = false
-    basic.showIcon(IconNames.Happy)
-})
-let abshumidity = 0
-let sending = false
-let sensornumber = 0
-let stationnumber = 0
-// Set these two numbers to match the sticky note on this micro:bit.
-stationnumber = 3
-sensornumber = 1
-sending = false
-// The station number is also the radio group, so each station
-// only talks to its own receiver.
-radio.setGroup(stationnumber)
-basic.showNumber(stationnumber)
-// Reads the sensor and scrolls the value on the screen.
-// Scrolling text takes a few seconds, so it gets its own loop
-// to keep it from slowing down the radio sending.
-basic.forever(function () {
-    abshumidity = opensciedModules.round(opensciedModules.bmeHumidity.absoluteHumidity(), 2)
-    if (sending) {
-        basic.showString("" + abshumidity)
-        basic.clearScreen()
-    }
-})
-// Sends one reading every second, so the receiver gets evenly spaced data.
-loops.everyInterval(1000, function () {
-    if (sending) {
-        radio.sendValue("sensor " + sensornumber, abshumidity)
-    }
-})
-```
-
-## Lesson 6 - Humidity Sender
-
-This tutorial sets up the **6 humidity senders** for Stations 3, 4 and 5. Each station has two senders that send absolute humidity (g/m3) by radio to the station's receiver.
-
-You will use the same code for all 6 micro:bits and only change two numbers.
+# 6.3 L6: Investigation F humidity sensor (teacher setup)
 
 ## Before you start
 
-- Plug the micro:bit into the breakout board.
-- Plug the module(s) into the breakout board.
-- Switch the breakout board on. A green light shows when it has power.
-- Plug the micro:bit into the computer with a USB cable.
-- To connect to the micro:bit you must be using Google Chrome.
-- This code may require a V2 micro:bit.
+This is the program for the six **humidity sensor micro:bits** in Investigation F. Stations 3, 4 and 5 each have two of them, Sensor 1 and Sensor 2, one in each humidity hood.
 
-## Setup
+All six use this one program. Before each download you set two numbers at the top, the station number and the sensor number, to match the sticky note on that micro:bit.
 
-Put a BME280 sensor inside each humidity hood, with the cable through the cap to the breakout board.
+Each one measures the absolute humidity in its hood and sends it by radio to the station's receiver micro:bit, which is plugged into a computer.
 
-## Station and sensor numbers
+## Set the station and sensor numbers
 
-At the top of ``||basic:on start||`` are two numbers:
+Find the two blocks at the top of ``||basic:on start||``.
 
-- ``stationnumber`` is the station (3, 4 or 5). It is also the radio group, so it must match the station's receiver.
-- ``sensornumber`` is 1 or 2. It tells the receiver which graph the reading goes on.
+* Set ``stationNumber`` to **3**, **4** or **5**.
+* Set ``sensorNumber`` to **1** or **2**.
 
-## Buttons
+Use the numbers on the sticky note for the micro:bit you are about to download to. For example, for "Station 4 Sensor 2", set ``stationNumber`` to 4 and ``sensorNumber`` to 2.
 
-- Press **A** to show **H** and the sensor number, then start sending one reading every second. The reading also scrolls on the screen.
-- Press **B** to stop sending. A happy face shows.
+#### ~ tutorialhint
 
-## Download to each micro:bit
+```blocks
+let stationNumber = 3
+let sensorNumber = 1
+```
 
-Set the two numbers to match the sticky note, then download. Repeat for all 6.
+## On start
 
-- ``stationnumber``: the station on the sticky note (3, 4 or 5).
-- ``sensornumber``: the sensor on the sticky note (1 or 2).
+``||basic:on start||`` runs once, when the micro:bit turns on.
 
-For example, the sticky note **Station 4, Sensor 2** means ``stationnumber`` 4 and ``sensornumber`` 2.
+* It sets the radio group to the station number. Micro:bits only hear each other when they are in the same radio group, so each station's sensors talk only to that station's receiver.
+* It shows the station number on the display.
 
-**Check:** when it starts, the micro:bit shows the station number. Pressing **A** shows **H1** or **H2**.
+#### ~ tutorialhint
 
-## Technical notes
+```blocks
+let stationNumber = 3
+radio.setGroup(stationNumber)
+basic.showNumber(stationNumber)
+```
 
-The code uses two loops that run at the same time:
+## Button A
 
-- The ``||basic:forever||`` loop reads the humidity sensor and scrolls the value on the screen.
-- The ``||loops:every 1000 ms||`` loop sends one reading by radio every second.
+Pressing **A** shows the sensor number, 1 or 2, and then starts sending.
 
-Scrolling text takes a few seconds. Keeping the two jobs in separate loops means the receiver gets one reading every second, no matter what the screen is doing.
+So a correctly set up micro:bit shows its station number first, and its sensor number after **A** is pressed. For "Station 3 Sensor 1" that is 3, then 1.
 
-Click **Done** when all 6 are downloaded.
+#### ~ tutorialhint
+
+```blocks
+let sensorNumber = 1
+let sending = false
+input.onButtonPressed(Button.A, function () {
+    basic.showNumber(sensorNumber)
+    basic.pause(500)
+    sending = true
+})
+```
+
+## Every second
+
+``||loops:every 1000 ms||`` runs once a second. If sending is on, it sends the humidity by radio, with the name "sensor 1" or "sensor 2" so the receiver can tell the two hoods apart.
+
+The ``readAbsoluteHumidity`` function reads the temperature and the relative humidity from the sensor, calculates the absolute humidity in grams of water per cubic meter of air, and rounds it to two decimal places. It is the same calculation used at Station B in Lesson 3.
+
+#### ~ tutorialhint
+
+```blocks
+let sensorNumber = 1
+let sending = false
+function readAbsoluteHumidity () {
+    let tempC = opensciedModules.bmeTemperature.temperature()
+    return opensciedModules.round(13.247 * (opensciedModules.bmeHumidity.humidity() / (273.15 + tempC)) * 2.7183 ** (17.67 * tempC / (243.5 + tempC)), 2)
+}
+loops.everyInterval(1000, function () {
+    if (sending) {
+        radio.sendValue("sensor " + sensorNumber, readAbsoluteHumidity())
+    }
+})
+```
+
+## Forever
+
+``||basic:forever||`` scrolls the latest humidity reading across the display while sending is on.
+
+This runs separately from the sending. However long the number takes to scroll, a reading still goes out every second.
+
+#### ~ tutorialhint
+
+```blocks
+let sending = false
+function readAbsoluteHumidity () {
+    let tempC = opensciedModules.bmeTemperature.temperature()
+    return opensciedModules.round(13.247 * (opensciedModules.bmeHumidity.humidity() / (273.15 + tempC)) * 2.7183 ** (17.67 * tempC / (243.5 + tempC)), 2)
+}
+basic.forever(function () {
+    if (sending) {
+        basic.showString("" + readAbsoluteHumidity())
+    }
+})
+```
+
+## Button B
+
+Pressing **B** stops the sending and shows the station number again.
+
+If a station's micro:bits are not communicating, press **B** on each one and check that they all show the same station number. If they do not, download again with the right numbers. Press **A** to start sending again.
+
+#### ~ tutorialhint
+
+```blocks
+let stationNumber = 3
+let sending = false
+input.onButtonPressed(Button.B, function () {
+    sending = false
+    basic.showNumber(stationNumber)
+})
+```
+
+## Plug in the micro:bit
+
+Plug the micro:bit into your computer with the USB cable. If the micro:bit is already in a Breakout Board, make sure the Breakout Board is turned on.
+
+<img src="https://raw.githubusercontent.com/Forward-Education/pxt-fwd-tutorials/main/fwd/smart-solar/curriculum/general-assets/pluganim.webp" alt="Plug micro:bit into USB port on computer" style="display: block; width: 40%; margin:auto;">
+
+## Pair the micro:bit
+
+Click the three dots beside the ``|Download|`` button, then click on _Connect Device_.
+Next, follow the steps to pair your micro:bit.
+
+<img src="https://raw.githubusercontent.com/Forward-Education/pxt-fwd-tutorials/main/fwd/smart-solar/curriculum/general-assets/pairmicrobitGIF.webp"  alt="Pairing gif" style="display: block; width: 60%; margin:auto;">
+
+## Download and label
+
+1. Select ``|Download|`` to download the code to the micro:bit.
+2. Check the display. It shows the station number, and after you press **A** it shows the sensor number.
+3. Put the matching sticky note on the micro:bit.
+
+Then go back to the "Set the station and sensor numbers" step, change the two numbers for the next sticky note, and download to the next micro:bit. Do this for all six:
+
+* Station 3 Sensor 1
+* Station 3 Sensor 2
+* Station 4 Sensor 1
+* Station 4 Sensor 2
+* Station 5 Sensor 1
+* Station 5 Sensor 2
+
+```template
+let stationNumber = 3
+let sensorNumber = 1
+let sending = false
+function readAbsoluteHumidity () {
+    let tempC = opensciedModules.bmeTemperature.temperature()
+    return opensciedModules.round(13.247 * (opensciedModules.bmeHumidity.humidity() / (273.15 + tempC)) * 2.7183 ** (17.67 * tempC / (243.5 + tempC)), 2)
+}
+input.onButtonPressed(Button.A, function () {
+    basic.showNumber(sensorNumber)
+    basic.pause(500)
+    sending = true
+})
+input.onButtonPressed(Button.B, function () {
+    sending = false
+    basic.showNumber(stationNumber)
+})
+radio.setGroup(stationNumber)
+basic.showNumber(stationNumber)
+loops.everyInterval(1000, function () {
+    if (sending) {
+        radio.sendValue("sensor " + sensorNumber, readAbsoluteHumidity())
+    }
+})
+basic.forever(function () {
+    if (sending) {
+        basic.showString("" + readAbsoluteHumidity())
+    }
+})
+```
+
+```package
+openscied=github:Forward-Education/pxt-openscied#v1.1.0
+radio=radio
+```

@@ -14,6 +14,7 @@ One-step tutorials that load each OpenSciEd program into MakeCode. Generated fro
 | 6 | humidity-receiver | https://makecode.microbit.org/#tutorial:github:forward-education/pxt-fwd-tutorials/openscied/6.3_weather_climate_water_cycling/lesson-6/humidity-receiver |
 | 12 | pressure-sensor | https://makecode.microbit.org/#tutorial:github:forward-education/pxt-fwd-tutorials/openscied/6.3_weather_climate_water_cycling/lesson-12/pressure-sensor |
 | 12 | pressure-receiver | https://makecode.microbit.org/#tutorial:github:forward-education/pxt-fwd-tutorials/openscied/6.3_weather_climate_water_cycling/lesson-12/pressure-receiver |
+| 12 | pressure-code-student | https://makecode.microbit.org/#tutorial:github:forward-education/pxt-fwd-tutorials/openscied/6.3_weather_climate_water_cycling/lesson-12/pressure-code-student |
 
 ## 6.5_natural_hazards
 
@@ -76,3 +77,9 @@ One-step tutorials that load each OpenSciEd program into MakeCode. Generated fro
 | 10 | sound-generator-1 | https://makecode.microbit.org/#tutorial:github:forward-education/pxt-fwd-tutorials/openscied/8.2_sound_waves/lesson-10/sound-generator-1 |
 | 10 | sound-generator-2 | https://makecode.microbit.org/#tutorial:github:forward-education/pxt-fwd-tutorials/openscied/8.2_sound_waves/lesson-10/sound-generator-2 |
 | 11 | speaker-splitter | https://makecode.microbit.org/#tutorial:github:forward-education/pxt-fwd-tutorials/openscied/8.2_sound_waves/lesson-11/speaker-splitter |
+
+## All units
+
+| Tutorial | Link |
+| --- | --- |
+| pair-and-download | https://makecode.microbit.org/#tutorial:github:forward-education/pxt-fwd-tutorials/openscied/pair-and-download |

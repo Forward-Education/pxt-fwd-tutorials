@@ -1,14 +1,27 @@
-# Lesson 12 - Pressure Sensor
+# 6.3 L12: Pressure sensor (teacher setup)
 
-```package
-radio=radio
-openscied=github:Forward-Education/pxt-openscied#v1.1.0
-```
+## Before you start
 
-```template
-let sensorinput = 0
-let radiogroupnumber = 0
-radiogroupnumber = 12
+This is the program for the **pressure sensor micro:bit**. It is the one that goes inside the airtight container with the breakout board and the BME280 sensor.
+
+It reads the air pressure once a second and sends it by radio to the receiver micro:bit that is plugged into your computer.
+
+The next steps explain each part of the program. The last step downloads it to the micro:bit. You do not need to change any code.
+
+Students make sense of this same program in class, using the student tutorial linked on Lesson 12 slide G.
+
+## On start
+
+``||basic:on start||`` runs once, when the micro:bit turns on.
+
+* It stores the radio group number, 12, in a variable, then uses that variable to set the radio group. Keeping the number in a variable means it only has to be changed in one place.
+* Any number from 0 to 255 works. The receiver micro:bit must use the same number, or the two will not hear each other.
+* It shows a **P** on the display, for pressure.
+
+#### ~ tutorialhint
+
+```blocks
+let radiogroupnumber = 12
 radio.setGroup(radiogroupnumber)
 basic.showLeds(`
     . # # # .
@@ -17,43 +30,104 @@ basic.showLeds(`
     . # . . .
     . # . . .
     `)
-// Reads the sensor and scrolls the value on the screen.
-// Scrolling text takes a few seconds, so it gets its own loop
-// to keep it from slowing down the radio sending.
-basic.forever(function () {
-    sensorinput = Math.round(opensciedModules.bmeAirPressure.pressure())
-    basic.showNumber(sensorinput)
-})
-// Sends one reading every second, so the receiver gets evenly spaced data.
+```
+
+## Every second
+
+``||loops:every 1000 ms||`` runs once a second for as long as the micro:bit is on.
+
+* It reads the air pressure from the sensor, rounds it to a whole number and stores it in a variable. The reading is in hPa, which is the same number as millibars, the unit used in the lesson.
+* It sends that number by radio with the name "pressure".
+
+The same sensor can also measure humidity and temperature. Swapping the pressure block for one of those would send a different measurement.
+
+#### ~ tutorialhint
+
+```blocks
+let sensorinput = 0
 loops.everyInterval(1000, function () {
+    sensorinput = Math.round(opensciedModules.bmeAirPressure.pressure())
     radio.sendValue("pressure", sensorinput)
 })
 ```
 
-## Lesson 12 - Pressure Sensor
+## Forever
 
-This project has the code for **Pressure Sensor**.
+``||basic:forever||`` scrolls the latest reading across the display, again and again.
 
-## Before you start
+This runs separately from the sending. However long the number takes to scroll, a new reading still goes out every second, so the graph on your computer keeps up during the syringe demonstration.
 
-- Plug the micro:bit into the breakout board.
-- Plug the module(s) into the breakout board.
-- Switch the breakout board on. A green light shows when it has power.
-- Plug the micro:bit into the computer with a USB cable.
-- To connect to the micro:bit you must be using Google Chrome.
-- This code may require a V2 micro:bit.
+#### ~ tutorialhint
 
-## How to use the code
+```blocks
+let sensorinput = 0
+basic.forever(function () {
+    basic.showNumber(sensorinput)
+})
+```
 
-When the micro:bit starts, it shows a **P** for pressure. Then it scrolls the air pressure reading over and over and sends a reading to the receiver every second.
+## Button B
 
-## Technical notes
+Pressing **B** shows the radio group number.
 
-The code uses two loops that run at the same time:
+If the two micro:bits do not seem to be communicating, press **B** on each one and check that both show the same number.
 
-- The ``||basic:forever||`` loop reads the pressure sensor and scrolls the value on the screen.
-- The ``||loops:every 1000 ms||`` loop sends one reading by radio every second.
+#### ~ tutorialhint
 
-Scrolling text on the micro:bit takes a few seconds. If both jobs were in the same loop, a reading would only be sent after each scroll finished. Keeping them in separate loops means the receiver gets one reading every second, no matter what the screen is doing.
+```blocks
+let radiogroupnumber = 0
+input.onButtonPressed(Button.B, function () {
+    basic.showNumber(radiogroupnumber)
+})
+```
 
-Click **Done**, then download the code to your micro:bit.
+## Plug in the micro:bit
+
+Plug the micro:bit into your computer with the USB cable. If the micro:bit is already in a Breakout Board, make sure the Breakout Board is turned on.
+
+<img src="https://raw.githubusercontent.com/Forward-Education/pxt-fwd-tutorials/main/fwd/smart-solar/curriculum/general-assets/pluganim.webp" alt="Plug micro:bit into USB port on computer" style="display: block; width: 40%; margin:auto;">
+
+## Pair the micro:bit
+
+Click the three dots beside the ``|Download|`` button, then click on _Connect Device_.
+Next, follow the steps to pair your micro:bit.
+
+<img src="https://raw.githubusercontent.com/Forward-Education/pxt-fwd-tutorials/main/fwd/smart-solar/curriculum/general-assets/pairmicrobitGIF.webp"  alt="Pairing gif" style="display: block; width: 60%; margin:auto;">
+
+## Download
+
+1. Select ``|Download|`` to download the code to the micro:bit.
+2. When the download finishes, the micro:bit shows a **P** and then starts scrolling the pressure reading.
+
+Keep this micro:bit separate from the receiver micro:bit so you know which is which. Next, open the radio receiver tutorial and download that program to the second micro:bit.
+
+```template
+// Pressure sensor (BME280 sealed in the container with the syringe). Teacher demonstration.
+// Shows "P" on start. Sends the air pressure (hPa, whole number) every second on its own timer, so the
+// receiver's graph updates smoothly; the display scrolls the latest value. B = show the radio group.
+let sensorinput = 0
+let radiogroupnumber = 12
+input.onButtonPressed(Button.B, function () {
+    basic.showNumber(radiogroupnumber)
+})
+radio.setGroup(radiogroupnumber)
+basic.showLeds(`
+    . # # # .
+    . # . # .
+    . # # # .
+    . # . . .
+    . # . . .
+    `)
+loops.everyInterval(1000, function () {
+    sensorinput = Math.round(opensciedModules.bmeAirPressure.pressure())
+    radio.sendValue("pressure", sensorinput)
+})
+basic.forever(function () {
+    basic.showNumber(sensorinput)
+})
+```
+
+```package
+openscied=github:Forward-Education/pxt-openscied#v1.1.0
+radio=radio
+```
